@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-page: var(--page);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --page: #eceef2;
+  --background: #ffffff;
+  --foreground: #16181d;
+  --card: #ffffff;
+  --card-foreground: #16181d;
+  --popover: #ffffff;
+  --popover-foreground: #16181d;
+  --primary: #3f63d8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f2f5;
+  --secondary-foreground: #16181d;
+  --muted: #f1f2f5;
+  --muted-foreground: #646b78;
+  --accent: #f1f2f5;
+  --accent-foreground: #16181d;
+  --destructive: #d93636;
+  --border: #e0e3e8;
+  --input: #d5d9e0;
+  --ring: #3f63d8;
+  --radius: 0.625rem;
+}
+
+/* Dark editor. Screen only — the resume sheet and every print stay white. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --page: #0d0f13;
+    --background: #14171c;
+    --foreground: rgb(255 255 255 / 90%);
+    --card: #171a20;
+    --card-foreground: rgb(255 255 255 / 90%);
+    --popover: #1c2027;
+    --popover-foreground: rgb(255 255 255 / 90%);
+    --primary: #8aa8ff;
+    --primary-foreground: #0d0f13;
+    --secondary: #252a33;
+    --secondary-foreground: rgb(255 255 255 / 90%);
+    --muted: #1f232b;
+    --muted-foreground: rgb(255 255 255 / 55%);
+    --accent: #252a33;
+    --accent-foreground: rgb(255 255 255 / 90%);
+    --destructive: #f87171;
+    --border: rgb(255 255 255 / 10%);
+    --input: rgb(255 255 255 / 14%);
+    --ring: #8aa8ff;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-page text-sm text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ───────────── The resume sheet ─────────────
+   Always black on white, measured off the source CV: Times 11pt, A4 with
+   15mm margins, ruled uppercase headings, one blank line between blocks. */
+
+.sheet {
+  --line: 1.22em;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
+  font-size: 11pt;
+  line-height: 1.22;
+  color-scheme: light;
+  position: relative;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sheet-table td {
+  padding: 0;
+  vertical-align: top;
+}
+.sheet-spacer {
+  display: none;
+}
+
+.cv-header {
+  text-align: center;
+}
+.cv-name {
+  font-size: 14pt;
+  line-height: 1.3;
+}
+.cv-section + .cv-section {
+  margin-top: var(--line);
+}
+.cv-heading {
+  font-weight: 700;
+  text-transform: none;
+  padding-bottom: 0.5pt;
+  margin-bottom: 1pt;
+  break-after: avoid;
+}
+.cv-heading.ruled {
+  border-bottom: 1.5pt solid #000;
+}
+.cv-block + .cv-block {
+  margin-top: var(--line);
+}
+.cv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12pt;
+}
+.cv-row > :last-child {
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 55%;
+}
+.cv-row > :first-child {
+  min-width: 0;
+}
+.cv-bold {
+  font-weight: 700;
+}
+.cv-italic {
+  font-style: italic;
+}
+.cv-role,
+.cv-keep {
+  break-inside: avoid;
+}
+.cv-details {
+  white-space: pre-line;
+}
+.cv-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 21pt;
+}
+.cv-bullets.indent {
+  padding-left: 38pt;
+}
+.cv-bullets li {
+  position: relative;
+  break-inside: avoid;
+}
+.cv-bullets li::before {
+  content: "●";
+  position: absolute;
+  left: -18pt;
+  font-size: 8pt;
+  line-height: calc(11pt * 1.22);
+}
+.cv-bullets.indent li::before {
+  left: -16pt;
+}
+
+/* Placeholder text for empty fields — on screen only. */
+.ph {
+  color: #a4a8b0;
+}
+[data-focus] {
+  cursor: pointer;
+  border-radius: 2px;
+}
+@media (hover: hover) {
+  [data-focus]:hover {
+    background: rgb(63 99 216 / 9%);
+    box-shadow: 0 0 0 2px rgb(63 99 216 / 9%);
+  }
+}
+.page-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #c3c7cf;
+  pointer-events: none;
+}
+.page-guide span {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  font: 500 10px/1 system-ui, sans-serif;
+  color: #9aa0ab;
+  letter-spacing: 0.02em;
+}
+
+/* ───────────── Print / Save as PDF ─────────────
+   The page has no margins of its own (so browsers have no room for URL and
+   date headers); the table's repeating thead/tfoot spacers give every page
+   the same 15mm top and bottom margin. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .sheet-zoom {
+    zoom: 1 !important;
+    width: auto !important;
+  }
+  .sheet {
+    width: auto;
+    min-height: 0;
+    padding: 0 15mm;
+    box-shadow: none !important;
+  }
+  .sheet-spacer {
+    display: block;
+    height: 15mm;
+  }
+  .ph,
+  .page-guide,
+  .print-empty {
+    display: none !important;
+  }
+  [data-focus] {
+    cursor: auto;
+  }
+}
