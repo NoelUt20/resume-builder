@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
+import { PLACEHOLDERS } from "@/lib/i18n";
 import { bulletSeparator, dateRange } from "@/lib/resume";
+
+// Placeholder wording follows the resume language.
+const Ph = createContext(PLACEHOLDERS.en);
 
 const MM = 96 / 25.4; // CSS px per mm
 const PAGE_CONTENT_MM = 297 - 30; // A4 minus 15mm top and bottom
@@ -14,6 +18,7 @@ function Text({ value, placeholder }) {
 }
 
 function Bullets({ bullets, indent, focusPrefix }) {
+  const ph = useContext(Ph);
   if (!bullets.length) return null;
   return (
     <ul className={indent ? "cv-bullets indent" : "cv-bullets"}>
@@ -26,7 +31,7 @@ function Bullets({ bullets, indent, focusPrefix }) {
             {lead && <span className="cv-bold">{lead}</span>}
             {lead && text && bulletSeparator(lead)}
             {text}
-            {empty && <span className="ph">Bullet point</span>}
+            {empty && <span className="ph">{ph.bullet}</span>}
           </li>
         );
       })}
@@ -35,6 +40,7 @@ function Bullets({ bullets, indent, focusPrefix }) {
 }
 
 function Role({ role, entryId }) {
+  const ph = useContext(Ph);
   const dates = dateRange(role);
   const hasLine = role.title?.trim() || dates;
   const hasBody = role.details?.trim() || role.bullets.length > 0;
@@ -43,9 +49,9 @@ function Role({ role, entryId }) {
       {(hasLine || !hasBody) && (
         <div className={hasLine ? "cv-row" : "cv-row print-empty"} data-focus={`f-${entryId}-${role.id}-title`}>
           <span className="cv-italic">
-            <Text value={role.title} placeholder="Role / degree" />
+            <Text value={role.title} placeholder={ph.role} />
           </span>
-          <span>{dates || (!hasLine && <span className="ph">Start – End</span>)}</span>
+          <span>{dates || (!hasLine && <span className="ph">{ph.dates}</span>)}</span>
         </div>
       )}
       {role.details?.trim() && (
@@ -59,6 +65,7 @@ function Role({ role, entryId }) {
 }
 
 function Block({ block }) {
+  const ph = useContext(Ph);
   if (block.type === "list") {
     return (
       <div className="cv-block">
@@ -77,7 +84,7 @@ function Block({ block }) {
       <div className="cv-keep">
         <div className="cv-row cv-bold" data-focus={`f-${block.id}-org`}>
           <span>
-            <Text value={block.org} placeholder="Organisation / school" />
+            <Text value={block.org} placeholder={ph.org} />
           </span>
           <span>{block.location?.trim()}</span>
         </div>
@@ -105,18 +112,22 @@ export function ResumeSheet({ resume, onFocusField }) {
     return () => observer.disconnect();
   }, []);
 
+  const lang = resume.lang === "sv" ? "sv" : "en";
+  const ph = PLACEHOLDERS[lang];
   const contacts = resume.contacts.map((c) => c.value.trim()).filter(Boolean);
 
   return (
     <div
       ref={ref}
       id="resume-sheet"
+      lang={lang}
       className="sheet shadow-[0_1px_3px_rgb(0_0_0/0.2),0_12px_40px_rgb(0_0_0/0.25)]"
       onClick={(e) => {
         const target = e.target.closest("[data-focus]");
         if (target) onFocusField?.(target.dataset.focus);
       }}
     >
+      <Ph.Provider value={ph}>
       <table className="sheet-table">
         <thead>
           <tr>
@@ -131,13 +142,13 @@ export function ResumeSheet({ resume, onFocusField }) {
               <div className="sheet-content">
                 <header className="cv-header">
                   <div className="cv-name" data-focus="f-name">
-                    <Text value={resume.name} placeholder="Your Name" />
+                    <Text value={resume.name} placeholder={ph.name} />
                   </div>
                   <div data-focus="f-location" className={resume.location?.trim() ? undefined : "print-empty"}>
-                    <Text value={resume.location} placeholder="City, Country" />
+                    <Text value={resume.location} placeholder={ph.location} />
                   </div>
                   <div data-focus="f-contacts" className={contacts.length ? undefined : "print-empty"}>
-                    {contacts.length ? contacts.join(" | ") : <span className="ph">email@example.com | phone</span>}
+                    {contacts.length ? contacts.join(" | ") : <span className="ph">{ph.contacts}</span>}
                   </div>
                 </header>
                 {resume.sections.map((section) => (
@@ -146,7 +157,7 @@ export function ResumeSheet({ resume, onFocusField }) {
                       className={section.rule ? "cv-heading ruled" : "cv-heading"}
                       data-focus={`f-${section.id}-title`}
                     >
-                      <Text value={section.title} placeholder="SECTION" />
+                      <Text value={section.title} placeholder={ph.section} />
                     </div>
                     {section.blocks.map((block) => (
                       <Block key={block.id} block={block} />
@@ -165,6 +176,7 @@ export function ResumeSheet({ resume, onFocusField }) {
           </tr>
         </tfoot>
       </table>
+      </Ph.Provider>
       {Array.from({ length: pageCount - 1 }, (_, i) => (
         <div key={i} className="page-guide" style={{ top: `${15 + PAGE_CONTENT_MM * (i + 1)}mm` }}>
           <span>≈ page {i + 2}</span>

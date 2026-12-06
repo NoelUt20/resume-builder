@@ -7,6 +7,7 @@ A4 preview. The editor is dark; the resume and the PDF are always black on white
 - Fill in the header, sections, entries (organisation + one or more roles) and bullet lists
 - Bold labels on bullets (`Languages: English`), sub-headed lists (`Awards:`), reorder anything
 - Click any line on the preview to jump to its field
+- Switch the headings between English and Swedish (EN / SV) — section titles, bullet labels and month names follow
 - Several resumes in tabs, saved in your browser; import/export as JSON
 - **Download PDF** opens the print dialog — pick *Save as PDF*. Pages are A4 with 15 mm margins.
 

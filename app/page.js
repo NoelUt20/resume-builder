@@ -20,6 +20,7 @@ import { focusField, HeaderEditor, SectionEditor } from "@/components/resume/edi
 import { ResumeSheet, ScaledSheet } from "@/components/resume/preview";
 import { ThemeToggle } from "@/components/resume/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { LANGUAGES, translateResume } from "@/lib/i18n";
 import { blankResume, exampleResume, resumeLabel, sectionPresets } from "@/lib/resume";
 import { useResumesStorage } from "@/lib/use-resumes-storage";
 import { cn } from "@/lib/utils";
@@ -50,7 +51,7 @@ function looksLikeResume(r) {
 
 export default function ResumeBuilderPage() {
   const { resumes, active, hydrated, saveError, setActiveId, updateActive, addResume, removeResume } =
-    useResumesStorage(blankResume);
+    useResumesStorage(() => blankResume());
 
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [presetsOpen, setPresetsOpen] = useState(false);
@@ -62,6 +63,7 @@ export default function ResumeBuilderPage() {
   if (!hydrated || !active) return <div className="min-h-screen bg-page" />;
 
   const resume = active.data;
+  const lang = resume.lang === "sv" ? "sv" : "en";
   const setSections = (fn) => updateActive((d) => ({ ...d, sections: fn(d.sections) }));
 
   // Clicking a line on the sheet jumps to the field that fills it.
@@ -109,7 +111,7 @@ export default function ResumeBuilderPage() {
                   title: "Replace this resume with the example?",
                   description: "Everything in the current tab is replaced by a filled-in example. This can't be undone — export a JSON copy first if you want to keep it.",
                   label: "Load example",
-                  action: () => updateActive(exampleResume()),
+                  action: () => updateActive(exampleResume(lang)),
                 })
               }
             >
@@ -131,7 +133,7 @@ export default function ResumeBuilderPage() {
                   description: "Every field in this tab is reset to a blank template. This can't be undone.",
                   label: "Clear all",
                   action: () => {
-                    updateActive(blankResume());
+                    updateActive(blankResume(lang));
                     setCollapsed(new Set());
                   },
                 })
@@ -139,6 +141,29 @@ export default function ResumeBuilderPage() {
             >
               <Trash2 /> Clear
             </Button>
+            <div
+              role="radiogroup"
+              aria-label="Resume language"
+              title="Language of the resume headings"
+              className="mr-1 inline-flex rounded-lg bg-muted p-0.5 ring-1 ring-border"
+            >
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  role="radio"
+                  aria-checked={lang === l.code}
+                  aria-label={l.name}
+                  onClick={() => lang !== l.code && updateActive((d) => translateResume(d, l.code))}
+                  className={cn(
+                    "rounded-md px-2 py-1 text-xs font-semibold transition-colors",
+                    lang === l.code ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
             <ThemeToggle />
             <Button size="lg" className="ml-1 px-3" onClick={() => exportPdf(resume)}>
               <Download /> Download PDF
@@ -190,7 +215,7 @@ export default function ResumeBuilderPage() {
           })}
           <button
             type="button"
-            onClick={() => addResume(blankResume())}
+            onClick={() => addResume(blankResume(lang))}
             aria-label="New resume"
             title="New resume"
             className="mb-1 flex shrink-0 items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -305,7 +330,7 @@ export default function ResumeBuilderPage() {
                       key={preset.label}
                       type="button"
                       onClick={() => {
-                        const section = preset.make();
+                        const section = preset.make(lang);
                         setSections((all) => [...all, section]);
                         setPresetsOpen(false);
                         focusField(`f-${section.id}-title`);
@@ -338,7 +363,7 @@ export default function ResumeBuilderPage() {
                   title: "Replace this resume with the example?",
                   description: "Everything in the current tab is replaced by a filled-in example.",
                   label: "Load example",
-                  action: () => updateActive(exampleResume()),
+                  action: () => updateActive(exampleResume(lang)),
                 })
               }
             >
@@ -358,7 +383,7 @@ export default function ResumeBuilderPage() {
                   title: "Clear this resume?",
                   description: "Every field in this tab is reset to a blank template.",
                   label: "Clear all",
-                  action: () => updateActive(blankResume()),
+                  action: () => updateActive(blankResume(lang)),
                 })
               }
             >
