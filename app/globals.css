@@ -116,7 +116,7 @@
   padding: 15mm;
   background: #ffffff;
   color: #000000;
-  font-family: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
+  font-family: "Resume Serif", "Times New Roman", Times, serif;
   font-size: 11pt;
   line-height: 1.22;
   color-scheme: light;
@@ -155,9 +155,6 @@
 }
 .cv-heading.ruled {
   border-bottom: 1.5pt solid #000;
-}
-.cv-block + .cv-block {
-  margin-top: var(--line);
 }
 .cv-row {
   display: flex;
@@ -198,11 +195,9 @@
   break-inside: avoid;
 }
 .cv-bullets li::before {
-  content: "●";
+  content: "•";
   position: absolute;
   left: -18pt;
-  font-size: 8pt;
-  line-height: calc(11pt * 1.22);
 }
 .cv-bullets.plain {
   padding-left: 0;

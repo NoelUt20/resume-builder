@@ -11,6 +11,8 @@ const nextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   basePath,
+  // So client code (the PDF font loader) can build URLs under the base path.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   assetPrefix: basePath ? `${basePath}/` : undefined,
 };
 

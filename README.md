@@ -9,7 +9,7 @@ A4 preview. The editor is dark; the resume and the PDF are always black on white
 - Click any line on the preview to jump to its field
 - Switch the headings between English and Swedish (EN / SV) — section titles, bullet labels and month names follow
 - Several resumes in tabs, saved in your browser; import/export as JSON
-- **Download PDF** opens the print dialog — pick *Save as PDF*. Pages are A4 with 15 mm margins.
+- **Download PDF** saves an A4 PDF (15 mm margins) that matches the preview line for line — same font (Tinos, metric-compatible with Times New Roman), same line and page breaks — on any device
 
 ## Run locally
 

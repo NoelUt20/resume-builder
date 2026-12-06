@@ -3,13 +3,13 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { PLACEHOLDERS } from "@/lib/i18n";
+import { paginate } from "@/lib/paginate";
 import { bulletSeparator, dateRange } from "@/lib/resume";
 
 // Placeholder wording follows the resume language.
 const Ph = createContext(PLACEHOLDERS.en);
 
 const MM = 96 / 25.4; // CSS px per mm
-const PAGE_CONTENT_MM = 297 - 30; // A4 minus 15mm top and bottom
 
 // Shows a field's value, or grey placeholder text on screen (never printed).
 function Text({ value, placeholder }) {
@@ -27,7 +27,7 @@ function Bullets({ bullets, indent, plain, focusPrefix }) {
         const text = b.text?.trim();
         const empty = !lead && !text;
         return (
-          <li key={b.id} data-focus={`${focusPrefix}-${b.id}`} className={empty ? "print-empty" : undefined}>
+          <li key={b.id} data-pdf={b.id} data-focus={`${focusPrefix}-${b.id}`} className={empty ? "print-empty" : undefined}>
             {lead && <span className="cv-bold">{lead}</span>}
             {lead && text && bulletSeparator(lead)}
             {text}
@@ -48,14 +48,14 @@ function Role({ role, entryId }) {
     <div className="cv-role">
       {(hasLine || !hasBody) && (
         <div className={hasLine ? "cv-row" : "cv-row print-empty"} data-focus={`f-${entryId}-${role.id}-title`}>
-          <span className="cv-italic">
+          <span className="cv-italic" data-pdf={`${role.id}-title`}>
             <Text value={role.title} placeholder={ph.role} />
           </span>
-          <span>{dates || (!hasLine && <span className="ph">{ph.dates}</span>)}</span>
+          <span className="cv-italic" data-pdf={`${role.id}-dates`}>{dates || (!hasLine && <span className="ph">{ph.dates}</span>)}</span>
         </div>
       )}
       {role.details?.trim() && (
-        <div className="cv-details" data-focus={`f-${entryId}-${role.id}-details`}>
+        <div className="cv-details" data-pdf={`${role.id}-details`} data-focus={`f-${entryId}-${role.id}-details`}>
           {role.details.trim()}
         </div>
       )}
@@ -70,7 +70,7 @@ function Block({ block }) {
     return (
       <div className="cv-block">
         {block.heading?.trim() && (
-          <div className="cv-bold" data-focus={`f-${block.id}-heading`}>
+          <div className="cv-bold" data-pdf={`${block.id}-heading`} data-focus={`f-${block.id}-heading`}>
             {block.heading.trim()}
           </div>
         )}
@@ -83,10 +83,10 @@ function Block({ block }) {
       {/* The organisation line never ends a page without its first role. */}
       <div className="cv-keep">
         <div className="cv-row cv-bold" data-focus={`f-${block.id}-org`}>
-          <span>
+          <span data-pdf={`${block.id}-org`}>
             <Text value={block.org} placeholder={ph.org} />
           </span>
-          <span>{block.location?.trim()}</span>
+          <span data-pdf={`${block.id}-location`}>{block.location?.trim()}</span>
         </div>
         {block.roles[0] && <Role role={block.roles[0]} entryId={block.id} />}
       </div>
@@ -99,18 +99,27 @@ function Block({ block }) {
 
 export function ResumeSheet({ resume, onFocusField }) {
   const ref = useRef(null);
-  const [pageCount, setPageCount] = useState(1);
+  const [pageTops, setPageTops] = useState([]);
 
-  // Estimate where the printed pages will break, to draw guides on screen.
+  // Mark where the PDF’s pages will break — the same calculation the PDF uses.
   useEffect(() => {
     const content = ref.current?.querySelector(".sheet-content");
     if (!content) return;
-    const observer = new ResizeObserver(() => {
-      setPageCount(Math.max(1, Math.ceil(content.offsetHeight / (PAGE_CONTENT_MM * MM))));
-    });
+    let live = true;
+    const update = () => {
+      if (!live) return;
+      const { tops } = paginate(content, resume);
+      setPageTops((prev) => (prev.join() === tops.join() ? prev : tops));
+    };
+    update();
+    document.fonts.ready.then(update);
+    const observer = new ResizeObserver(update);
     observer.observe(content);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [resume]);
 
   const lang = resume.lang === "sv" ? "sv" : "en";
   const ph = PLACEHOLDERS[lang];
@@ -141,13 +150,13 @@ export function ResumeSheet({ resume, onFocusField }) {
             <td>
               <div className="sheet-content">
                 <header className="cv-header">
-                  <div className="cv-name" data-focus="f-name">
+                  <div className="cv-name" data-pdf="name" data-focus="f-name">
                     <Text value={resume.name} placeholder={ph.name} />
                   </div>
-                  <div data-focus="f-location" className={resume.location?.trim() ? undefined : "print-empty"}>
+                  <div data-pdf="location" data-focus="f-location" className={resume.location?.trim() ? undefined : "print-empty"}>
                     <Text value={resume.location} placeholder={ph.location} />
                   </div>
-                  <div data-focus="f-contacts" className={contacts.length ? undefined : "print-empty"}>
+                  <div data-pdf="contacts" data-focus="f-contacts" className={contacts.length ? undefined : "print-empty"}>
                     {contacts.length ? contacts.join(" | ") : <span className="ph">{ph.contacts}</span>}
                   </div>
                 </header>
@@ -155,6 +164,7 @@ export function ResumeSheet({ resume, onFocusField }) {
                   <section key={section.id} className="cv-section">
                     <div
                       className={section.rule ? "cv-heading ruled" : "cv-heading"}
+                      data-pdf={`${section.id}-title`}
                       data-focus={`f-${section.id}-title`}
                     >
                       <Text value={section.title} placeholder={ph.section} />
@@ -177,9 +187,9 @@ export function ResumeSheet({ resume, onFocusField }) {
         </tfoot>
       </table>
       </Ph.Provider>
-      {Array.from({ length: pageCount - 1 }, (_, i) => (
-        <div key={i} className="page-guide" style={{ top: `${15 + PAGE_CONTENT_MM * (i + 1)}mm` }}>
-          <span>≈ page {i + 2}</span>
+      {pageTops.map((top, i) => (
+        <div key={i} className="page-guide" style={{ top: `calc(15mm + ${top}px)` }}>
+          <span>Page {i + 2}</span>
         </div>
       ))}
     </div>

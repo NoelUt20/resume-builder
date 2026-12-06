@@ -1,3 +1,4 @@
+import { fontFaceCss, RESUME_FONT_FILES } from "@/lib/fonts";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -11,6 +12,10 @@ export default function RootLayout({ children }) {
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <style dangerouslySetInnerHTML={{ __html: fontFaceCss }} />
+        {RESUME_FONT_FILES.slice(0, 3).map((f) => (
+          <link key={f.src} rel="preload" href={f.src} as="font" type="font/woff" crossOrigin="anonymous" />
+        ))}
       </head>
       <body className="min-h-full">{children}</body>
     </html>

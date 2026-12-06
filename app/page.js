@@ -37,12 +37,10 @@ function downloadJson(resume) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportPdf(resume) {
-  // Browsers use the document title as the suggested PDF file name.
-  const previous = document.title;
-  document.title = `${resumeLabel(resume)} – CV`;
-  window.addEventListener("afterprint", () => (document.title = previous), { once: true });
-  window.print();
+// The PDF library is large, so it loads only when someone downloads.
+async function exportPdf(resume) {
+  const { downloadResumePdf } = await import("@/components/resume/pdf-document");
+  await downloadResumePdf(resume);
 }
 
 function looksLikeResume(r) {
@@ -59,6 +57,8 @@ export default function ResumeBuilderPage() {
   const [confirm, setConfirm] = useState(null); // { title, description, label, action }
   const [importError, setImportError] = useState(null);
   const fileInput = useRef(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState(null);
 
   if (!hydrated || !active) return <div className="min-h-screen bg-page" />;
 
@@ -165,8 +165,24 @@ export default function ResumeBuilderPage() {
               ))}
             </div>
             <ThemeToggle />
-            <Button size="lg" className="ml-1 px-3" onClick={() => exportPdf(resume)}>
-              <Download /> Download PDF
+            <Button
+              size="lg"
+              className="ml-1 px-3"
+              disabled={pdfBusy}
+              onClick={async () => {
+                setPdfBusy(true);
+                setPdfError(null);
+                try {
+                  await exportPdf(resume);
+                } catch (error) {
+                  console.error("Creating the PDF failed", error);
+                  setPdfError("Couldn’t create the PDF. Try again, or reload the page.");
+                } finally {
+                  setPdfBusy(false);
+                }
+              }}
+            >
+              <Download /> {pdfBusy ? "Creating…" : "Download PDF"}
             </Button>
           </div>
         </div>
@@ -262,12 +278,19 @@ export default function ResumeBuilderPage() {
       <main className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-1 gap-6 px-3 py-4 sm:px-5 lg:grid-cols-[minmax(400px,560px)_minmax(0,1fr)] print:block print:p-0">
         {/* ── editor ── */}
         <div className={cn("flex flex-col gap-3 print:hidden", mobileView === "preview" && "hidden lg:flex")}>
-          {(saveError || importError) && (
+          {(saveError || importError || pdfError) && (
             <div className="flex items-start gap-2 rounded-xl bg-destructive/10 p-3 text-[13px] text-destructive">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              <p className="flex-1">{saveError || importError}</p>
-              {importError && (
-                <button type="button" aria-label="Dismiss" onClick={() => setImportError(null)}>
+              <p className="flex-1">{saveError || importError || pdfError}</p>
+              {(importError || pdfError) && (
+                <button
+                  type="button"
+                  aria-label="Dismiss"
+                  onClick={() => {
+                    setImportError(null);
+                    setPdfError(null);
+                  }}
+                >
                   <X className="size-4" />
                 </button>
               )}
@@ -392,8 +415,7 @@ export default function ResumeBuilderPage() {
           </div>
 
           <p className="px-1 pb-6 text-[11px] leading-relaxed text-muted-foreground">
-            Everything is saved in this browser only. “Download PDF” opens the print dialog — choose{" "}
-            <span className="font-medium text-foreground/80">Save as PDF</span> as the destination.
+            Everything is saved in this browser only. “Download PDF” saves an A4 PDF exactly like the preview.
           </p>
         </div>
 
