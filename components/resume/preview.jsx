@@ -121,7 +121,7 @@ export function ResumeSheet({ resume, onFocusField }) {
       ref={ref}
       id="resume-sheet"
       lang={lang}
-      className="sheet shadow-[0_1px_3px_rgb(0_0_0/0.2),0_12px_40px_rgb(0_0_0/0.25)]"
+      className="sheet"
       onClick={(e) => {
         const target = e.target.closest("[data-focus]");
         if (target) onFocusField?.(target.dataset.focus);
@@ -186,25 +186,43 @@ export function ResumeSheet({ resume, onFocusField }) {
   );
 }
 
-// Scales the A4 sheet down to fit its column.
+const SHEET_WIDTH = 210 * MM;
+
+// Scales the A4 sheet down to fit its column, like a picture of the page:
+// the sheet is always laid out at its real A4 width and then shrunk with a
+// transform, so a phone shows exactly what a desktop does — same line breaks,
+// same margins, same proportions. (CSS zoom is handled differently by mobile
+// browsers, and their text autosizing would enlarge the type.)
 export function ScaledSheet({ children }) {
-  const ref = useRef(null);
-  const [zoom, setZoom] = useState(1);
+  const outer = useRef(null);
+  const inner = useRef(null);
+  const [scale, setScale] = useState(1);
+  const [height, setHeight] = useState(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      setZoom(Math.min(1, entry.contentRect.width / (210 * MM)));
+    const observer = new ResizeObserver(() => {
+      const width = outer.current?.clientWidth ?? 0;
+      if (width > 0) setScale(Math.min(1, width / SHEET_WIDTH));
+      if (inner.current) setHeight(inner.current.offsetHeight);
     });
-    observer.observe(el);
+    observer.observe(outer.current);
+    observer.observe(inner.current);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={ref} className="w-full print:w-auto">
-      <div style={{ zoom }} className="sheet-zoom mx-auto w-fit">
-        {children}
+    <div ref={outer} className="sheet-scaler w-full">
+      <div
+        className="sheet-frame mx-auto overflow-hidden shadow-[0_1px_3px_rgb(0_0_0/0.2),0_12px_40px_rgb(0_0_0/0.25)]"
+        style={{ width: SHEET_WIDTH * scale, height: height == null ? undefined : height * scale }}
+      >
+        <div
+          ref={inner}
+          className="sheet-scaled"
+          style={{ width: SHEET_WIDTH, transform: `scale(${scale})`, transformOrigin: "top left" }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

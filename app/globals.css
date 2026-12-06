@@ -97,6 +97,9 @@
   }
   html {
     @apply font-sans;
+    /* Phones must not enlarge text in the wide A4 sheet. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 }
 
@@ -106,6 +109,8 @@
 
 .sheet {
   --line: 1.22em;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   width: 210mm;
   min-height: 297mm;
   padding: 15mm;
@@ -257,9 +262,14 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .sheet-zoom {
-    zoom: 1 !important;
+  /* Undo the on-screen scaling: print the sheet at full size. */
+  .sheet-frame,
+  .sheet-scaled {
     width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
   }
   .sheet {
     width: auto;
