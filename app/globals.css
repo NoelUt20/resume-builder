@@ -199,6 +199,12 @@
   font-size: 8pt;
   line-height: calc(11pt * 1.22);
 }
+.cv-bullets.plain {
+  padding-left: 0;
+}
+.cv-bullets.plain li::before {
+  content: none;
+}
 .cv-bullets.indent li::before {
   left: -16pt;
 }

@@ -336,6 +336,15 @@ function ListEditor({ list, onChange }) {
           onChange={(e) => onChange({ ...list, heading: e.target.value })}
         />
         <IconButton
+          label={list.plain ? "Show bullet dots" : "Hide bullet dots"}
+          active={!list.plain}
+          className="mb-0.5 size-8"
+          onClick={() => onChange({ ...list, plain: !list.plain })}
+        >
+          <List />
+        </IconButton>
+        {!list.plain && (
+        <IconButton
           label={list.indent ? "Use normal indent" : "Indent the bullets further"}
           active={list.indent}
           className="mb-0.5 size-8"
@@ -343,6 +352,7 @@ function ListEditor({ list, onChange }) {
         >
           <IndentIncrease />
         </IconButton>
+        )}
       </div>
       <BulletsEditor
         bullets={list.bullets}

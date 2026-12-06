@@ -17,11 +17,11 @@ function Text({ value, placeholder }) {
   return placeholder ? <span className="ph">{placeholder}</span> : null;
 }
 
-function Bullets({ bullets, indent, focusPrefix }) {
+function Bullets({ bullets, indent, plain, focusPrefix }) {
   const ph = useContext(Ph);
   if (!bullets.length) return null;
   return (
-    <ul className={indent ? "cv-bullets indent" : "cv-bullets"}>
+    <ul className={plain ? "cv-bullets plain" : indent ? "cv-bullets indent" : "cv-bullets"}>
       {bullets.map((b) => {
         const lead = b.lead?.trim();
         const text = b.text?.trim();
@@ -74,7 +74,7 @@ function Block({ block }) {
             {block.heading.trim()}
           </div>
         )}
-        <Bullets bullets={block.bullets} indent={block.indent} focusPrefix={`f-${block.id}-b`} />
+        <Bullets bullets={block.bullets} indent={block.indent} plain={block.plain} focusPrefix={`f-${block.id}-b`} />
       </div>
     );
   }
